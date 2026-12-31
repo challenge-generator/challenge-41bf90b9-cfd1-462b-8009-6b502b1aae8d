@@ -1,0 +1,101 @@
+spring:
+  application:
+    name: git-versioning-reto
+  main:
+    banner-mode: off
+    log-startup-info: true
+
+# Configuración de Apache Camel
+camel:
+  springboot:
+    name: git-versioning-camel
+    tracing: false
+    health:
+      enabled: true
+
+# Configuración de la aplicación
+application:
+  git:
+    local-repository:
+      path: ${GIT_LOCAL_PATH:./repos/local}
+      default-branch: main
+    remote-repository:
+      url: ${GIT_REMOTE_URL:https://github.com/example/repo.git}
+      default-branch: main
+    sync:
+      auto-sync: false
+      sync-interval-ms: 300000
+      retry-attempts: 3
+      retry-delay-ms: 1000
+    conflict:
+      default-strategy: ours
+      auto-resolve: false
+      max-retries: 5
+    branch:
+      feature-prefix: feature/
+      hotfix-prefix: hotfix/
+      release-prefix: release/
+      immutable-prefix: v
+
+# Configuración de logging
+logging:
+  level:
+    root: INFO
+    core: DEBUG
+    infrastructure: DEBUG
+    org.apache.camel: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Configuración del servidor embebido
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+# Configuración de manejo de errores
+error:
+  include-message: always
+  include-binding-errors: always
+  include-stacktrace: on_param
+  include-exception: false
+
+# Configuración de gestión de salud
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  health:
+    camel:
+      enabled: true
+
+# Configuración de integración con sistemas externos
+integration:
+  external-systems:
+    - name: git-remote
+      type: git
+      url: ${GIT_REMOTE_URL:https://github.com/example/repo.git}
+      timeout-ms: 30000
+      auth-required: true
+    - name: ci-cd-pipeline
+      type: webhook
+      url: ${CI_CD_WEBHOOK_URL:}
+      timeout-ms: 10000
+
+# Configuración de resiliencia
+resilience:
+  circuit-breaker:
+    enabled: true
+    failure-threshold: 50
+    timeout-ms: 30000
+    wait-duration-ms: 60000
+  retry:
+    enabled: true
+    max-attempts: 3
+    wait-duration-ms: 1000
+  fallback:
+    enabled: true
+    fallback-method: getFallbackResponse

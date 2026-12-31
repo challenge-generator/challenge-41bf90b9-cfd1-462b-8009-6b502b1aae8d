@@ -1,0 +1,108 @@
+spring:
+  application:
+    name: git-versioning-service
+  main:
+    banner-mode: off
+    log-startup-info: true
+
+# Configuración de los repositorios Git
+git:
+  local:
+    path: ${GIT_LOCAL_PATH:/tmp/local-repo}
+    username: ${GIT_LOCAL_USER:local-user}
+    email: ${GIT_LOCAL_EMAIL:local@example.com}
+  remote:
+    url: ${GIT_REMOTE_URL:https://github.com/example/remote-repo.git}
+    username: ${GIT_REMOTE_USER:remote-user}
+    token: ${GIT_REMOTE_TOKEN:}
+    branch: ${GIT_REMOTE_BRANCH:main}
+
+# Configuración de ramas
+branches:
+  main: main
+  develop: develop
+  feature-prefix: feature/
+  hotfix-prefix: hotfix/
+  release-prefix: release/
+
+# Configuración de sincronización
+sync:
+  auto-sync: false
+  sync-interval: 300000
+  max-retries: 3
+  retry-delay: 1000
+  conflict-strategy: ours
+
+# Configuración de ramas inmutables (tags)
+immutable:
+  prefix: v
+  auto-create-on-release: false
+  require-annotation: true
+
+# Configuración de Apache Camel
+camel:
+  name: git-versioning-camel
+  stream-caching-enabled: true
+  log-debug-max-chars: 0
+  health:
+    enabled: true
+
+# Configuración de endpoints Camel (si se usan)
+camel:
+  servlet:
+    mapping:
+      context-path: /api/*
+
+# Configuración del servidor embebido
+server:
+  port: ${SERVER_PORT:8080}
+  address: ${SERVER_ADDRESS:0.0.0.0}
+  shutdown: graceful
+
+# Configuración de logging
+logging:
+  level:
+    root: INFO
+    com.example.reto: DEBUG
+    org.apache.camel: INFO
+    org.eclipse.jgit: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/application.log
+    max-size: 10MB
+    max-history: 30
+
+# Configuración de manejo de errores
+error:
+  include-message: always
+  include-binding-errors: always
+  include-stacktrace: on_param
+  include-exception: false
+
+# Configuración de gestión de conflictos
+conflict:
+  auto-resolve: false
+  backup-before-merge: true
+  backup-path: ${CONFLICT_BACKUP_PATH:/tmp/conflict-backups}
+  max-conflict-files: 10
+
+# Configuración de resiliencia
+resilience:
+  circuit-breaker:
+    enabled: true
+    failure-threshold: 5
+    timeout: 30000
+    reset-timeout: 60000
+  retry:
+    enabled: true
+    max-attempts: 3
+    wait-duration: 2000
+
+# Configuración de trazas
+tracing:
+  enabled: true
+  correlation-id-header: X-Correlation-ID
+  include-headers: true
+  sample-rate: 1.0
